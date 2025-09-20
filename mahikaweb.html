@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Mahika ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+body {
+    font-family: 'Press Start 2P', cursive;
+    text-align: center;
+    margin: 0;
+    padding: 0;          /* remove extra padding */
+    display: flex;        /* add flexbox */
+    flex-direction: column;
+    justify-content: center; /* vertical center */
+    align-items: center;     /* horizontal center */
+    height: 100vh;           /* full viewport height */
+    background: repeating-linear-gradient(
+      45deg,
+      #ffe6f0,
+      #ffe6f0 20px,
+      #e6f0ff 20px,
+      #e6f0ff 40px
+    );
+    image-rendering: pixelated;
+}
+  h1 {
+    color: #d63384;
+    font-size: 16px;
+    margin-bottom: 30px;
+    text-shadow: 2px 2px #fff0f5;
+  }
+  .options {
+    margin-top: 20px;
+  }
+  button {
+    margin: 10px;
+    padding: 15px 25px;
+    border: 4px solid #ff99cc;
+    border-radius: 0;
+    background: #ffcce6;
+    color: #333;
+    font-size: 12px;
+    font-family: 'Press Start 2P', cursive;
+    cursor: pointer;
+    box-shadow: 4px 4px 0px #ff66b2;
+    transition: all 0.2s;
+  }
+  button:hover {
+    background: #ff99cc;
+    box-shadow: 2px 2px 0px #cc6699;
+    transform: translate(2px, 2px);
+  }
+  .section {
+    display: none;
+    margin-top: 30px;
+    font-size: 12px;
+    background: #fff0f5;
+    border: 4px solid #d63384;
+    padding: 20px;
+    box-shadow: 6px 6px 0px #b52d6b;
+  }
+  canvas {
+    background: #ffe6f0;
+    display: block;
+    margin: 20px auto;
+    border: 4px solid #d63384;
+    image-rendering: pixelated;
+  }
+  #scoreboard {
+    font-size: 10px;
+    color: #d63384;
+  }
+  #loveMessage {
+    background: #ffe6f0;
+    border: 4px solid #d63384;
+    padding: 15px;
+    border-radius: 8px;
+    color: #d63384;
+    font-size: 10px;
+    text-align: center;
+    box-shadow: 4px 4px 0px #b52d6b;
+    image-rendering: pixelated;
+    width: 300px;
+    margin: 10px auto;
+  }
+</style>
+</head>
+<body>
+
+<h1>What are you feeling like today? 💭</h1>
+<div class="options">
+  <button onclick="showSection('bored')">Bored 🎮</button>
+  <button onclick="showSection('hungry')">Hungry 🍔</button>
+  <button onclick="showSection('overstimulated')">Overstimulated 💌</button>
+</div>
+
+<!-- Bored Section -->
+<div id="bored" class="section">
+  <h2>Snake Game 🎮</h2>
+  <div id="scoreboard">Score: 0 | High Score: 0</div>
+  <canvas id="snakeCanvas" width="300" height="300"></canvas>
+  <div id="popup" style="
+    display:none;
+    position: fixed;
+    top:0; left:0; width:100%; height:100%;
+    background: rgba(255, 230, 240, 0.95);
+    display: flex; justify-content: center; align-items: center;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 14px;
+    color:#d63384;
+    text-align:center;
+    z-index: 10;
+  ">
+    <div style="
+      background:#fff0f5;
+      border:4px solid #d63384;
+      padding:20px;
+      box-shadow:6px 6px 0px #b52d6b;
+    ">
+      <p id="popupMessage"></p>
+      <p style="font-size:10px; margin-top:10px;">Press any key to restart 🎮</p>
+    </div>
+  </div>
+  <button onclick="goBack()">⬅ Back</button>
+</div>
+
+<!-- Hungry Section -->
+<div id="hungry" class="section">
+  <h2>Food Recommender 🍔</h2>
+  <div id="step1">
+    <p>Are you craving Sweet 🍰, Savory 🍕, or Comfort Food 🥰?</p>
+    <button onclick="chooseCategory('sweet')">Sweet 🍰</button>
+    <button onclick="chooseCategory('savory')">Savory 🍕</button>
+    <button onclick="chooseCategory('comfort')">Comfort Food 🥰</button>
+  </div>
+
+  <div id="step2" style="display:none;">
+    <p id="cuisinePrompt"></p>
+    <div id="cuisineOptions"></div>
+  </div>
+
+  <div id="foodSuggestion" style="
+    margin-top: 20px;
+    font-family: 'Press Start 2P', cursive;
+    color:#d63384;
+    font-size:12px;
+  "></div>
+  <button onclick="goBack()">⬅ Back</button>
+</div>
+
+<!-- Overstimulated Section -->
+<div id="overstimulated" class="section">
+  <h1 style="font-size:24px; color:#d63384; margin-bottom:10px;">❤️</h1>
+  <canvas id="loveCanvas" width="300" height="300"></canvas>
+  <div id="loveMessage"></div>
+  <button onclick="showOverstimulated()">Show me another 💌</button>
+  <button onclick="goBack()">⬅ Back</button>
+</div>
+
+<script>
+  // --- Section Navigation ---
+  function showSection(sectionId) {
+    document.querySelectorAll('.section').forEach(sec => sec.style.display = 'none');
+    document.getElementById(sectionId).style.display = 'block';
+    document.querySelector('.options').style.display = 'none';
+    if(sectionId === 'bored') startSnakeGame();
+    if(sectionId === 'overstimulated') showOverstimulated();
+  }
+
+  function goBack() {
+    document.querySelectorAll('.section').forEach(sec => sec.style.display = 'none');
+    document.querySelector('.options').style.display = 'block';
+
+    // Reset Hungry
+    document.getElementById('step1').style.display='block';
+    document.getElementById('step2').style.display='none';
+    document.getElementById('foodSuggestion').textContent='';
+
+    // Stop Snake
+    if(game) clearInterval(game);
+    popup.style.display='none';
+  }
+
+  // --- Snake Game ---
+  let canvas, ctx, box, snake, direction, food, game;
+  let score=0, highScore=0;
+  let popup = document.getElementById("popup");
+  let popupMessage = document.getElementById("popupMessage");
+
+  function startSnakeGame(){
+    canvas = document.getElementById("snakeCanvas");
+    ctx = canvas.getContext("2d");
+    box = 15;
+    snake = [{x:10*box, y:10*box}];
+    direction = null;
+    score = 0;
+    food = { x: Math.floor(Math.random()*(canvas.width/box))*box, y: Math.floor(Math.random()*(canvas.height/box))*box };
+    document.addEventListener("keydown", directionControl);
+    if(game) clearInterval(game);
+    game = setInterval(draw,100);
+    document.getElementById("scoreboard").textContent=`Score: 0 | High Score: ${highScore}`;
+    popup.style.display="none";
+  }
+
+  function directionControl(event){
+    if(popup.style.display==="flex"){ startSnakeGame(); return; }
+    if(event.keyCode==37 && direction!="RIGHT") direction="LEFT";
+    else if(event.keyCode==38 && direction!="DOWN") direction="UP";
+    else if(event.keyCode==39 && direction!="LEFT") direction="RIGHT";
+    else if(event.keyCode==40 && direction!="UP") direction="DOWN";
+  }
+
+  function draw(){
+    ctx.fillStyle="#ffe6f0";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    for(let i=0;i<snake.length;i++){
+      ctx.fillStyle=(i==0) ? "#d63384" : "#ff99cc";
+      ctx.fillRect(snake[i].x,snake[i].y,box,box);
+      ctx.strokeStyle="#fff0f5";
+      ctx.strokeRect(snake[i].x,snake[i].y,box,box);
+    }
+    ctx.fillStyle="#66ccff";
+    ctx.fillRect(food.x,food.y,box,box);
+
+    let snakeX=snake[0].x, snakeY=snake[0].y;
+    if(direction=="LEFT") snakeX-=box;
+    if(direction=="UP") snakeY-=box;
+    if(direction=="RIGHT") snakeX+=box;
+    if(direction=="DOWN") snakeY+=box;
+
+    if(snakeX==food.x && snakeY==food.y){ score++; food={x:Math.floor(Math.random()*(canvas.width/box))*box, y:Math.floor(Math.random()*(canvas.height/box))*box}; }
+    else snake.pop();
+
+    let newHead={x:snakeX,y:snakeY};
+    if(snakeX<0 || snakeY<0 || snakeX>=canvas.width || snakeY>=canvas.height || collision(newHead,snake)){
+      clearInterval(game);
+      if(score>highScore){ highScore=score; popupMessage.textContent=`🎉 New High Score: ${score}! You're amazing ❤️`; }
+      else popupMessage.textContent=`Oh no 💔 you lost… it’s okay, better luck next time 🥺💕`;
+      popup.style.display="flex";
+      document.getElementById("scoreboard").textContent=`Score: ${score} | High Score: ${highScore}`;
+      return;
+    }
+
+    snake.unshift(newHead);
+    document.getElementById("scoreboard").textContent=`Score: ${score} | High Score: ${highScore}`;
+  }
+
+  function collision(head,array){ for(let i=0;i<array.length;i++) if(head.x==array[i].x && head.y==array[i].y) return true; return false; }
+
+  // --- Hungry Section ---
+  const cuisines={sweet:["American","French","Italian","Indian"], savory:["Italian","Indian","Mexican","Japanese"]};
+  const foods={
+    sweet:{American:["Chocolate Cake 🍫","Donut 🍩","Brownie 🍪"],French:["Macaron 💖","Crepe 🥞","Éclair 🍫"],Italian:["Tiramisu 🍰","Gelato 🍨","Cannoli 🍥"],Indian:["Gulab Jamun 🍬","Jalebi 🍯","Rasgulla 🍮"]},
+    savory:{Italian:["Pizza 🍕","Pasta 🍝","Lasagna 🍲"],Indian:["Samosa 🥟","Paneer Butter Masala 🧈","Biryani 🍛"],Mexican:["Tacos 🌮","Burrito 🌯","Quesadilla 🧀"],Japanese:["Sushi 🍣","Ramen 🍜","Tempura 🍤"]}
+  };
+  let chosenCategory;
+
+  function chooseCategory(category){
+    chosenCategory = category;
+    if(category==="comfort"){
+      document.getElementById("step1").style.display="none";
+      document.getElementById("step2").style.display="none";
+      document.getElementById("foodSuggestion").textContent="Comfort Food Time! 🍜 Ramen + 🥤 Coke 😋";
+      return;
+    }
+    document.getElementById("step1").style.display="none";
+    document.getElementById("step2").style.display="block";
+    document.getElementById("cuisinePrompt").textContent="Choose a cuisine:";
+    const cuisineDiv=document.getElementById("cuisineOptions"); cuisineDiv.innerHTML="";
+    cuisines[category].forEach(c=>{
+      const btn=document.createElement("button");
+      btn.textContent=c;
+      btn.style.margin="5px";
+      btn.onclick=()=>recommendFood(category,c);
+      cuisineDiv.appendChild(btn);
+    });
+  }
+
+  function recommendFood(category,cuisine){
+    const options=foods[category][cuisine];
+    const randomFood=options[Math.floor(Math.random()*options.length)];
+    document.getElementById("foodSuggestion").textContent=`How about: ${randomFood}? 😋`;
+  }
+
+  // --- Overstimulated Section ---
+  const messages = [
+    "It's okay ❤️ you're still the best!",
+    "I love you 💖",
+    "Just have some food 🍲 and take a nap 💤",
+    "You'll wake up feeling better than ever 🌸",
+    "Don't worry, I love you so much 💕",
+    "Sending you a virtual hug 🤗 love you 💌",
+    "You make me so happy 😍 I love you the most 💓",
+    "It's okay, everything's a little cooked sometimes 😜 but you're the GOAT 🐐",
+    "You're looking so pretty today ✨ keep smiling love 💖"
+  ];
+
+  const pics = [
+   "images/photo1.jpg",
+   "images/photo2.jpg",
+   "images/photo3.jpg",
+   "images/photo4.jpg",
+   "images/photo5.jpg",
+   "images/photo6.jpg"
+ ];
+
+
+  const loveCanvas = document.getElementById("loveCanvas");
+  const loveCtx = loveCanvas.getContext("2d");
+  const loveMessage = document.getElementById("loveMessage");
+
+ function showOverstimulated() {
+  // Pick a random message
+  const msg = messages[Math.floor(Math.random() * messages.length)];
+
+  // Pick a random picture
+  const picSrc = pics[Math.floor(Math.random() * pics.length)];
+
+  // Set the message
+  loveMessage.textContent = msg;
+
+  // Draw the picture on the canvas
+  const img = new Image();
+  img.src = picSrc;
+  img.onload = () => {
+    loveCtx.clearRect(0, 0, loveCanvas.width, loveCanvas.height);
+    loveCtx.drawImage(img, 0, 0, loveCanvas.width, loveCanvas.height);
+  };
+ }
+
+
+
+</script>
+</body>
+</html>
